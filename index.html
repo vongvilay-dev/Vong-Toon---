@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="lo" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vong Toon - ເວັບໄຊເບິ່ງກາຕູນ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Lao & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- HLS.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151c2c',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            font-family: 'Noto Sans Lao', 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* Live pulse animation */
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.9); }
+        }
+        .live-dot {
+            animation: livePulse 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-slate-800 border border-cyan-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+            <span id="toast-message" class="text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 shrink-0 group cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+                <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/25 border border-white/20 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
+                    <svg class="w-6 h-6 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 7l7 11 7-11" />
+                        <circle cx="12" cy="6" r="1.5" fill="currentColor" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent leading-tight">
+                        Vong Toon
+                    </h1>
+                    <p class="text-[11px] text-slate-400 leading-none">ເວັບໄຊເບິ່ງກາຕູນອອນລາຍ</p>
+                </div>
+            </div>
+
+            <!-- Header Search (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input 
+                    type="text" 
+                    id="search-input-desktop"
+                    placeholder="ຄົ້ນຫາຊ່ອງກາຕູນ..." 
+                    class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 outline-none transition-all"
+                >
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Upload M3U Button -->
+                <input type="file" id="m3u-file-input" accept=".m3u,.m3u8,.txt" class="hidden">
+                <button 
+                    onclick="document.getElementById('m3u-file-input').click()"
+                    class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition-colors"
+                    title="ອັບໂຫຼດໄຟລ໌ລາຍການຊ່ອງ .m3u ຫຼື .txt"
+                >
+                    <i data-lucide="upload" class="w-4 h-4 text-cyan-400"></i>
+                    <span class="hidden sm:inline">ອັບໂຫຼດໄຟລ໌ .m3u</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Video Player & Channel Info -->
+            <section class="lg:col-span-8 flex flex-col gap-4 lg:sticky lg:top-20">
+                <!-- Player Container -->
+                <div class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-slate-800/80 group">
+                    <video 
+                        id="video-player" 
+                        class="w-full h-full object-contain"
+                        playsinline
+                        autoplay
+                    ></video>
+
+                    <!-- Top Left Live Badge -->
+                    <div id="player-live-badge" class="hidden absolute top-4 left-4 z-20 flex items-center gap-2 bg-black/65 backdrop-blur-md border border-white/10 px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+                        <span class="text-xs font-semibold text-white tracking-wide">ສົດ / LIVE</span>
+                    </div>
+
+                    <!-- Loading Overlay -->
+                    <div id="loading-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4 text-center">
+                        <div class="w-12 h-12 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin"></div>
+                        <p class="text-sm sm:text-base font-medium text-cyan-300">ກຳລັງໂຫຼດສັນຍານຊ່ອງ...</p>
+                        <p id="loading-channel-name" class="text-xs text-slate-400"></p>
+                    </div>
+
+                    <!-- Error Overlay -->
+                    <div id="error-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 p-6 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center">
+                            <i data-lucide="wifi-off" class="w-7 h-7 text-red-400"></i>
+                        </div>
+                        <div class="max-w-md space-y-1.5">
+                            <h3 class="text-base sm:text-lg font-bold text-white">ບໍ່ສາມາດຫຼິ້ນຊ່ອງນີ້ໄດ້ໃນເບຣົາເຊີ</h3>
+                            <p id="error-reason" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                                ສັນຍານອາດຈະອອບລາຍ, ຖືກບລັອກຕາມພື້ນທີ່ (Geo-blocked) ຫຼື ຖືກບລັອກໂດຍນະໂຍບາຍ CORS/HTTP ຂອງເບຣົາເຊີ.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+                            <button 
+                                id="btn-retry-stream"
+                                class="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+                            >
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span>ລອງໃໝ່ອີກຄັ້ງ</span>
+                            </button>
+                            <button 
+                                id="btn-copy-url-error"
+                                class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+                            >
+                                <i data-lucide="copy" class="w-4 h-4 text-purple-400"></i>
+                                <span>ສຳເນົາລິ້ງ .m3u8 ເປີດໃນ VLC</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Initial Empty / Welcome Overlay -->
+                    <div id="welcome-overlay" class="absolute inset-0 z-10 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950/40 flex flex-col items-center justify-center gap-4 p-6 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+                            <i data-lucide="play" class="w-8 h-8 text-cyan-400 ml-1"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-2xl font-bold text-white">ຍິນດີຕ້ອນຮັບສູ່ Vong Toon</h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">ເລືອກຊ່ອງກາຕູນຈາກລາຍການເພື່ອເລີ່ມຮັບຊົມໄດ້ທັນທີ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Player Controls Bar -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Left Controls: Prev, Play/Pause, Next, Volume -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button id="btn-prev" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" title="ຊ່ອງກ່ອນໜ້າ">
+                            <i data-lucide="skip-back" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <button id="btn-play-pause" class="p-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition-colors shadow-lg shadow-cyan-500/20" title="ຫຼິ້ນ / ຢຸດຊົ່ວຄາວ">
+                            <i data-lucide="play" id="icon-play-pause" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
+                        </button>
+                        <button id="btn-next" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" title="ຊ່ອງຕໍ່ໄປ">
+                            <i data-lucide="skip-forward" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+
+                        <div class="h-6 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+
+                        <button id="btn-mute" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 transition-colors" title="ປິດ/ເປີດສຽງ">
+                            <i data-lucide="volume-2" id="icon-volume" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <input 
+                            type="range" 
+                            id="volume-slider" 
+                            min="0" 
+                            max="1" 
+                            step="0.05" 
+                            value="1" 
+                            class="w-16 sm:w-24 accent-cyan-400 cursor-pointer"
+                        >
+                    </div>
+
+                    <!-- Right Controls: Copy URL, PiP, Fullscreen -->
+                    <div class="flex items-center gap-2">
+                        <button id="btn-copy-current" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition-colors" title="ສຳເນົາລິ້ງ .m3u8">
+                            <i data-lucide="link" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <span class="hidden sm:inline">ສຳເນົາລິ້ງ</span>
+                        </button>
+                        <button id="btn-pip" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" title="ຮູບຊ້ອນຮູບ (PiP)">
+                            <i data-lucide="picture-in-picture-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                        <button id="btn-fullscreen" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors" title="ເຕັມໜ້າຈໍ">
+                            <i data-lucide="maximize" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Now Playing Info Card -->
+                <div class="bg-slate-900/70 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div id="now-playing-logo-box" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 p-1.5">
+                            <i data-lucide="tv" class="w-7 h-7 text-slate-500"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span id="now-playing-group" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                    Animation
+                                </span>
+                                <span id="now-playing-proto" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 hidden">
+                                    HTTPS
+                                </span>
+                                <span id="now-playing-res" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hidden">
+                                    1080p
+                                </span>
+                            </div>
+                            <h2 id="now-playing-title" class="text-base sm:text-xl font-bold text-white truncate">
+                                ຍັງບໍ່ໄດ້ເລືອກຊ່ອງ
+                            </h2>
+                            <p id="now-playing-url" class="text-xs text-slate-500 truncate mt-0.5">
+                                ເລືອກຊ່ອງກາຕູນຈາກລາຍການດ້ານຂ້າງເພື່ອເລີ່ມເບິ່ງ
+                            </p>
+                        </div>
+                    </div>
+
+                    <button 
+                        id="btn-fav-current"
+                        class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-pink-400 transition-colors shrink-0 disabled:opacity-40"
+                        disabled
+                        title="ບັນທຶກເປັນຊ່ອງທີ່ມັກ"
+                    >
+                        <i data-lucide="heart" id="icon-fav-current" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Channel Directory -->
+            <aside class="lg:col-span-4 flex flex-col gap-4">
+                <!-- Mobile Search -->
+                <div class="md:hidden relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="search-input-mobile"
+                        placeholder="ຄົ້ນຫາຊ່ອງກາຕູນ..." 
+                        class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none"
+                    >
+                </div>
+
+                <!-- Filters Panel -->
+                <div class="bg-slate-900/80 border border-slate-800/80 rounded-2xl p-3.5 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+                            <span class="text-sm font-semibold text-white">ລາຍການຊ່ອງ</span>
+                            <span id="channel-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-medium">0</span>
+                        </div>
+
+                        <!-- HTTPS Only Toggle -->
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="toggle-https" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 relative"></div>
+                            <span class="text-xs font-medium text-slate-300">ສະເພາະ HTTPS</span>
+                        </label>
+                    </div>
+
+                    <!-- Category Pills -->
+                    <div id="category-pills" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Channel List -->
+                <div id="channel-list" class="flex flex-col gap-2 max-h-[65vh] lg:max-h-[calc(100vh-240px)] overflow-y-auto pr-1 pb-4">
+                    <!-- Dynamically populated channel cards -->
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-6">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Vong Toon</span>
+                <span>• ເວັບໄຊເບິ່ງກາຕູນອອນລາຍ (IPTV HLS)</span>
+            </div>
+            <p>© 2026 Vong Toon. ສະຫງວນລິຂະສິດ.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Embedded M3U playlist data from popular-animation-iptv.txt
+        const EMBEDDED_M3U = `#EXTM3U
+#PLAYLIST:Popular Animation IPTV - CODECS.COM
+
+#EXTINF:-1 tvg-id="MrBeanAnimated.uk@English" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="Animation;Kids",Mr Bean Animated (1080p)
+https://amg00627-amg00627c23-samsung-au-4110.playouts.now.amagi.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="AnimeVision.es@SD" tvg-logo="https://i.imgur.com/pUpKznl.png" group-title="Animation;Anime",Anime Vision (1080p)
+https://d1ujfw1zyymzyd.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-a6fukwkbxmex8/live/fast-channel-animevision-64527ec0/fast-channel-animevision-64527ec0.m3u8
+
+#EXTINF:-1 tvg-id="AnimeVisionClassics.es@SD" tvg-logo="https://i.imgur.com/mTaiEE1.png" group-title="Animation;Anime;Classic",Anime Vision Classics (1080p)
+https://d82pyvmcw2kdc.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-swfivzrzwamaq/live/fast-channel-animevisionclassics-efc8dc6d/fast-channel-animevisionclassics-efc8dc6d.m3u8
+
+#EXTINF:-1 tvg-id="YuGiOh.us@SD" tvg-logo="https://i.imgur.com/Tl6aW2u.png" group-title="Animation;Anime",Yu-Gi-Oh! (1080p)
+https://amg01796-amg01796c19-rakuten-gb-7486.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-yugioh2en-rakutengb/playlist.m3u8
+
+#EXTINF:-1 tvg-id="YuGiOhenespanol.us@SD" tvg-logo="https://i.imgur.com/VH8RiHg.png" group-title="Animation;Anime",Yu-Gi-Oh! en espanol (1080p)
+https://amg01796-amg01796c18-rakuten-es-7491.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-yugiohees-rakutenes/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Gong.fr@SD" tvg-logo="https://i.imgur.com/lA9UFMG.png" group-title="Animation;Anime",Gong (1080p)
+https://amg01596-gongnetworks-gong-ono-vh5f2.amagi.tv/1080p-vtt/index.m3u8
+
+#EXTINF:-1 tvg-id="Naruto.us@US" tvg-logo="https://i.imgur.com/M8X3Kvc.png" group-title="Animation;Anime",Naruto (1080p)
+https://d21vn5eki5qsdi.cloudfront.net/playlist.m3u8
+
+#EXTINF:-1 tvg-id="RetroCrush.us@SD" tvg-logo="https://i.imgur.com/M40b4YI.png" group-title="Animation;Anime;Classic",RetroCrush (1080p)
+https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8
+
+#EXTINF:-1 tvg-id="OnePiece.us@US" tvg-logo="https://images.pluto.tv/channels/5f7790b3ed0c88000720b241/colorLogoPNG_1731837233662.png" group-title="Animation;Anime",One Piece (720p)
+https://jmp2.uk/plu-69affcad8940750a23a7231a.m3u8
+
+#EXTINF:-1 tvg-id="Crunchyroll.us@SD" tvg-logo="https://i.imgur.com/2FlIQUO.png" group-title="Animation;Anime",Crunchyroll (720p)
+https://jmp2.uk/plu-65652f7fc0fc88000883537a.m3u8
+
+#EXTINF:-1 tvg-id="DetectiveConan.us@France" tvg-logo="https://images.pluto.tv/channels/62f3e8ad2a8e8000077b013d/colorLogoPNG.png?w=512" group-title="Animation;Anime;Kids",Detective Conan France (720p)
+https://jmp2.uk/plu-62f3e8ad2a8e8000077b013d.m3u8
+
+#EXTINF:-1 tvg-id="DetectiveConan.us@Spain" tvg-logo="https://images.pluto.tv/channels/629a066860ef810008267b70/solidLogoPNG.png?w=512" group-title="Animation;Anime;Kids",Detective Conan Spain (720p)
+https://jmp2.uk/plu-629a066860ef810008267b70.m3u8
+
+#EXTINF:-1 tvg-id="Shinchan.us@SD" tvg-logo="https://image.tmdb.org/t/p/original/fIYWvHIeqc1A9D4PyayFkgjRxCh.png" group-title="Animation;Anime;Kids",Shin-chan (720p)
+https://live20.bozztv.com/giatvplayout7/giatv-210780/index.m3u8
+
+#EXTINF:-1 tvg-id="CartoonNetworkAsia.sg@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" group-title="Animation;Kids",Cartoon Network Asia HD (720p)
+https://cdn4.skygo.mn/live/disk1/Cartoon_Network/HLSv3-FTA/Cartoon_Network.m3u8
+
+#EXTINF:-1 tvg-id="CartoonNetwork.pk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" group-title="Animation;Kids",Cartoon Network PK (720p)
+https://vodzong.mjunoon.tv:8087/streamtest/cartoon-network-87/live/87H/chunks.m3u8
+
+#EXTINF:-1 tvg-id="CartoonitoAsia.sg@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" group-title="Animation;Kids",Cartoonito Asia HD (720p)
+http://cdn4.skygo.mn/live/disk1/Boomerang/HLSv3-FTA/Boomerang.m3u8
+
+#EXTINF:-1 tvg-id="DisneyChannelLatinAmerica.ar@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg" group-title="Animation;Kids",Disney Channel Latin America (1080p)
+http://45.185.163.75:8000/play/a02j/index.m3u8
+
+#EXTINF:-1 tvg-id="DisneyChannelLatinAmerica.ar@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/ff/2024_Disney_Channel_text_logo.svg" group-title="Animation;Kids",Disney Channel Latin America South
+https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/disney-channel-key/chunks.m3u8
+
+#EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@NorthHD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" group-title="Animation;Kids",Disney Jr. Latin America North HD (1080p)
+http://181.78.14.26:4000/play/a073/index.m3u8
+
+#EXTINF:-1 tvg-id="DisneyJr.tr@SD" tvg-logo="https://www.dsmart.com.tr/api/v1/public/images/kanallar/disneyjr.png" group-title="Animation;Kids",Disney Jr. (1080p) [Geo-blocked]
+https://saran-live.ercdn.net/disneyjunior/index.m3u8
+
+#EXTINF:-1 tvg-id="DreamWorksChannelAsia.us@SD" tvg-logo="https://i.imgur.com/mZnH8ep.png" group-title="Animation",DreamWorks Channel Asia (1080p)
+https://cdn12.178.indevs.in/163189/dreamworks
+
+#EXTINF:-1 tvg-id="DreamWorksChannelLatinAmerica.us@Brazil" tvg-logo="https://i.imgur.com/mZnH8ep.png" group-title="Animation",DreamWorks Channel Brazil (720p)
+https://cdn-6.nxplay.com.br/DREAMWORKS/index.m3u8
+
+#EXTINF:-1 tvg-id="Tooncast.us@Panregional" tvg-logo="https://i.imgur.com/3yXRbQy.png" group-title="Animation;Kids;Classic",Tooncast (1080p)
+http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/69.m3u8
+
+#EXTINF:-1 tvg-id="Avatar.se@DK" tvg-logo="https://images.pluto.tv/channels/61c09b48d6d97900076e91c5/colorLogoPNG.png" group-title="Animation;Kids",Avatar DK
+https://jmp2.uk/plu-61c09b48d6d97900076e91c5.m3u8
+
+#EXTINF:-1 tvg-id="Avatar.de@GB" tvg-logo="https://images.pluto.tv/channels/656df599c0fc8800089c75ab/colorLogoPNG.png" group-title="Animation;Kids",Avatar GB
+https://jmp2.uk/plu-656df599c0fc8800089c75ab.m3u8
+
+#EXTINF:-1 tvg-id="SouthPark.us@CA" tvg-logo="https://images.pluto.tv/channels/62bdb1c5e25122000798ac79/colorLogoPNG.png" group-title="Animation;Comedy",South Park CA
+https://jmp2.uk/plu-62bdb1c5e25122000798ac79.m3u8
+
+#EXTINF:-1 tvg-id="AdultSwimRickandMorty.us@SD" tvg-logo="https://i.imgur.com/uPV5CT1.png" group-title="Animation;Comedy",Adult Swim Rick and Morty (1080p) [Geo-blocked]
+https://adultswim-vodlive.cdn.turner.com/live/rick-and-morty/stream.m3u8
+
+#EXTINF:-1 tvg-id="AdultSwimSamuraiJack.us@SD" tvg-logo="https://i.imgur.com/UOZ4VTH.png" group-title="Animation",Adult Swim Samurai Jack (1080p) [Geo-blocked]
+https://adultswim-vodlive.cdn.turner.com/live/samurai-jack/stream.m3u8
+
+#EXTINF:-1 tvg-id="AdultSwimRobotChicken.us@SD" tvg-logo="https://i.imgur.com/E6EJ14j.png" group-title="Animation;Comedy",Adult Swim Robot Chicken (1080p) [Geo-blocked]
+https://adultswim-vodlive.cdn.turner.com/live/robot-chicken/stream.m3u8
+
+#EXTINF:-1 tvg-id="AniplusAsia.sg@SD" tvg-logo="https://i.imgur.com/Im3MePy.png" group-title="Animation;Anime",Aniplus Asia (720p) [Geo-blocked]
+https://amg18481-amg18481c1-amgplt0352.playout.now3.amagi.tv/playlist/amg18481-amg18481c1-amgplt0352/playlist.m3u8
+
+#EXTINF:-1 tvg-id="AnimaxAsia.sg@India" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Animax.png" group-title="Animation;Anime",Animax Asia India (1080p) [Geo-blocked]
+https://amg02159-kcglobal-amg02159c1-samsung-in-521.playouts.now.amagi.tv/playlist/amg02159-kcglobal-animax-samsungin/playlist.m3u8
+
+#EXTINF:-1 tvg-id="PlutoTVAnime.us@US" tvg-logo="https://images.pluto.tv/channels/5f12136385bccc00070142ed/colorLogoPNG_1777595293242.png" group-title="Animation;Anime",Pluto TV Anime US
+https://jmp2.uk/plu-5812b7d3249444e05d09cc49.m3u8
+
+#EXTINF:-1 tvg-id="PlutoTVAnimeMovies.us@SD" tvg-logo="https://images.pluto.tv/channels/67ed8f7e443f0671bc2b2368/colorLogoPNG.png" group-title="Animation;Anime",Pluto TV Anime Movies
+https://jmp2.uk/plu-67ed8f7e443f0671bc2b2368.m3u8
+
+#EXTINF:-1 tvg-id="AnimexHIDIVE.us@SD" tvg-logo="https://i.imgur.com/v0BlxCa.png" group-title="Animation;Anime",Anime x HIDIVE
+https://jmp2.uk/plu-6793eaa4bc03978b9bc63db1.m3u8
+
+#EXTINF:-1 tvg-id="NickelodeonPlutoTV.us@SD" tvg-logo="https://images.pluto.tv/channels/5ca673e0d0bd6c2689c94ce3/colorLogoPNG.png" group-title="Animation;Kids",Nickelodeon Pluto TV (720p)
+https://jmp2.uk/plu-5ca673e0d0bd6c2689c94ce3.m3u8
+
+#EXTINF:-1 tvg-id="MeTVToons.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/MeTV_Toons.png/250px-MeTV_Toons.png" group-title="Animation;Kids;Classic",MeTV Toons
+https://sr-live-weigel1.akamaized.net/out/v1/0d1dbf29e64e47bc991796cc24fbeb97/index_2.m3u8
+
+#EXTINF:-1 tvg-id="CartoonClassics.pl@FAST" tvg-logo="https://images-3.rakuten.tv/storage/global-live-channel/translation/artwork/3227c06e-333b-4b1b-b657-3e3ab99ebd06-width200-quality90.jpeg" group-title="Animation;Kids;Classic",Cartoon Classics
+https://daiconnect.com/live/hls/tvup/rk-cartoonclassics/578f4b7eb725168349ec0af81b21d388/index.m3u8
+
+#EXTINF:-1 tvg-id="SonicTV.us@SD" tvg-logo="https://i.imgur.com/TKhRlrR.png" group-title="Animation;Kids",Sonic TV (720p)
+https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2260
+
+#EXTINF:-1 tvg-id="CartoonCartoons.us@SD" tvg-logo="https://cartooncartoons.thatsoretro.com/logo" group-title="Animation;Kids;Classic",Cartoon Cartoons (720p)
+https://cartooncartoons.thatsoretro.com/hls/stream.m3u8
+
+#EXTINF:-1 tvg-id="NarutoShippuden.us@LatAm" tvg-logo="https://images.pluto.tv/channels/64c92fea3c3344000869e8a9/colorLogoPNG.png" group-title="Animation;Anime",Naruto Shippuden
+https://jmp2.uk/plu-64c92f965580090008084968.m3u8
+
+#EXTINF:-1 tvg-id="TeenageMutantNinjaTurtles.de@IT" tvg-logo="https://images.pluto.tv/channels/62619405c733e8000732d1fe/colorLogoPNG.png" group-title="Animation;Kids",Teenage Mutant Ninja Turtles (720p)
+https://jmp2.uk/plu-62619405c733e8000732d1fe.m3u8
+
+#EXTINF:-1 tvg-id="PlutoTVRetroToons.de@GB" tvg-logo="https://images.pluto.tv/channels/611e6a9b4bb5790007a6f0f8/colorLogoPNG.png" group-title="Animation;Kids;Classic",Pluto TV Retro Toons GB
+https://jmp2.uk/plu-5c5c2b9d8002db3c3e0b1c6d.m3u8
+
+#EXTINF:-1 tvg-id="PlutoTVAnimation.de@GB" tvg-logo="https://images.pluto.tv/channels/612f761008a9e50007984ba0/colorLogoPNG.png" group-title="Animation;Comedy",Pluto TV Animation
+https://jmp2.uk/plu-612f761008a9e50007984ba0.m3u8
+
+#EXTINF:-1 tvg-id="MrBeanAnimated.uk@FR" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="Animation;Kids;Comedy",Mr Bean Animated FR (1080p)
+https://amg00627-amg00627c31-rakuten-fr-3991.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanfrcc-rakutenfr/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="Animation;Kids;Comedy",Mr Bean Animated IT (1080p)
+https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/playlist.m3u8
+
+#EXTINF:-1 tvg-id="BotflixKids.us@HD" tvg-logo="https://botflixkids.com/assets/img/bk-badge-160.webp" group-title="Animation;Kids",Botflix Kids (1080p)
+https://hls.botflix.tv/kids/index.m3u8
+
+#EXTINF:-1 tvg-id="JapanimTV.be@SD" tvg-logo="https://static-cdn.jtvnw.net/jtv_user_pictures/6b97e19f-4243-4d48-b794-ff8cf54d795f-profile_image-300x300.png" group-title="Animation;Anime;Kids",JapanimTV (1080p)
+https://foxkidstv.be:3369/stream/play.m3u8
+
+#EXTINF:-1 tvg-id="SpacetoonArabic.ae@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/2/2b/Spacetoon_logo.png" group-title="Animation;Kids",Spacetoon Arabic (576p)
+https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8
+
+#EXTINF:-1 tvg-id="ToonamiAftermath.us@East" tvg-logo="https://i.imgur.com/aSjhZK7.png" group-title="Animation;Classic",Toonami Aftermath (480p)
+http://api.toonamiaftermath.com:3000/est/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CartoonNetworkAsia.sg@Thailand" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" group-title="Animation;Kids",Cartoon Network Asia Thailand
+http://103.148.210.190:8000/play/a14r
+
+#EXTINF:-1 tvg-id="Placid.us@EastHD" tvg-logo="https://static.wikitide.net/indietvwiki/0/03/Placid_(2026).svg" group-title="Animation",Placid (1080p) [Not 24/7]
+https://toy.vcdn.fyi/placid/index.m3u8`;
+
+        // State
+        let channels = [];
+        let filteredChannels = [];
+        let currentChannel = null;
+        let selectedCategory = 'ALL';
+        let httpsOnly = false;
+        let searchQuery = '';
+        let favorites = JSON.parse(localStorage.getItem('vongtoon_favorites') || localStorage.getItem('toonstream_favorites') || '[]');
+        let hlsInstance = null;
+
+        // DOM Elements
+        const video = document.getElementById('video-player');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loadingChannelName = document.getElementById('loading-channel-name');
+        const errorOverlay = document.getElementById('error-overlay');
+        const errorReason = document.getElementById('error-reason');
+        const welcomeOverlay = document.getElementById('welcome-overlay');
+        const liveBadge = document.getElementById('player-live-badge');
+        const channelListEl = document.getElementById('channel-list');
+        const channelCountEl = document.getElementById('channel-count');
+        const categoryPillsEl = document.getElementById('category-pills');
+        const searchDesktop = document.getElementById('search-input-desktop');
+        const searchMobile = document.getElementById('search-input-mobile');
+        const toggleHttps = document.getElementById('toggle-https');
+        const fileInput = document.getElementById('m3u-file-input');
+
+        // Parse M3U Text
+        function parseM3U(text) {
+            const lines = text.split(/\r?\n/);
+            const parsed = [];
+            let currentMeta = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                if (line.startsWith('#EXTINF:')) {
+                    const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+                    const groupMatch = line.match(/group-title="([^"]*)"/i);
+                    const lastCommaIdx = line.lastIndexOf(',');
+                    const rawName = lastCommaIdx !== -1 ? line.substring(lastCommaIdx + 1).trim() : 'Unknown Channel';
+                    
+                    // Extract resolution & flags
+                    const resMatch = rawName.match(/\((1080p|720p|576p|576i|480p|HD|SD)\)/i);
+                    const isGeoBlocked = /\[Geo-blocked\]/i.test(rawName) || /Geo-blocked/i.test(rawName);
+                    const isNot247 = /\[Not 24\/7\]/i.test(rawName) || /Not 24\/7/i.test(rawName);
+
+                    const cleanName = rawName
+                        .replace(/like Gecko\).*?"\s*group-title="[^"]*",/gi, '')
+                        .replace(/\[.*?\]/g, '')
+                        .trim();
+
+                    currentMeta = {
+                        name: cleanName || rawName,
+                        logo: logoMatch ? logoMatch[1] : '',
+                        groups: groupMatch ? groupMatch[1].split(';').map(g => g.trim()).filter(Boolean) : ['Animation'],
+                        resolution: resMatch ? resMatch[1] : '',
+                        geoBlocked: isGeoBlocked,
+                        not247: isNot247
+                    };
+                } else if (!line.startsWith('#') && currentMeta) {
+                    const url = line;
+                    parsed.push({
+                        id: url,
+                        ...currentMeta,
+                        url: url,
+                        isHttps: url.toLowerCase().startsWith('https://')
+                    });
+                    currentMeta = null;
+                }
+            }
+            return parsed;
+        }
+
+        // Show Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2600);
+        }
+
+        // Fallback Copy to Clipboard
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('ສຳເນົາລິ້ງ .m3u8 ສຳເລັດແລ້ວ!');
+            } catch (e) {
+                showToast('ບໍ່ສາມາດສຳເນົາລິ້ງໄດ້');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Extract Categories & Render Pills
+        function renderCategories() {
+            const preferredOrder = ['Animation', 'Kids', 'Anime', 'Comedy', 'Classic'];
+            const groupSet = new Set();
+            channels.forEach(ch => ch.groups.forEach(g => groupSet.add(g)));
+
+            const sortedGroups = Array.from(groupSet).sort((a, b) => {
+                const ia = preferredOrder.indexOf(a);
+                const ib = preferredOrder.indexOf(b);
+                if (ia !== -1 && ib !== -1) return ia - ib;
+                if (ia !== -1) return -1;
+                if (ib !== -1) return 1;
+                return a.localeCompare(b);
+            });
+
+            const pills = [
+                { id: 'ALL', label: 'ທັງໝົດ' },
+                { id: 'FAV', label: 'ຊ່ອງທີ່ມັກ' },
+                ...sortedGroups.map(g => ({ id: g, label: g }))
+            ];
+
+            categoryPillsEl.innerHTML = pills.map(p => {
+                const active = selectedCategory === p.id;
+                const activeClasses = p.id === 'FAV'
+                    ? 'bg-pink-500/20 text-pink-300 border-pink-500/50'
+                    : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50';
+                const inactiveClasses = 'bg-slate-800/80 text-slate-300 border-slate-700/80 hover:bg-slate-700';
+
+                return `
+                    <button 
+                        onclick="selectCategory('${p.id.replace(/'/g, "\\'")}')"
+                        class="text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1 ${active ? activeClasses : inactiveClasses}"
+                    >
+                        ${p.id === 'FAV' ? '<i data-lucide="heart" class="w-3 h-3 fill-current"></i>' : ''}
+                        <span>${p.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            applyFilters();
+        }
+
+        // Apply Filters & Render Channel List
+        function applyFilters() {
+            const q = searchQuery.trim().toLowerCase();
+            filteredChannels = channels.filter(ch => {
+                if (selectedCategory === 'FAV' && !favorites.includes(ch.id)) return false;
+                if (selectedCategory !== 'ALL' && selectedCategory !== 'FAV' && !ch.groups.includes(selectedCategory)) return false;
+                if (httpsOnly && !ch.isHttps) return false;
+                if (q && !ch.name.toLowerCase().includes(q) && !ch.groups.some(g => g.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            channelCountEl.textContent = filteredChannels.length;
+            renderChannelList();
+        }
+
+        // Toggle Favorite
+        function toggleFavorite(channelId, event) {
+            if (event) event.stopPropagation();
+            const idx = favorites.indexOf(channelId);
+            if (idx === -1) {
+                favorites.push(channelId);
+                showToast('ເພີ່ມເຂົ້າໃນຊ່ອງທີ່ມັກແລ້ວ');
+            } else {
+                favorites.splice(idx, 1);
+                showToast('ລົບອອກຈາກຊ່ອງທີ່ມັກແລ້ວ');
+            }
+            localStorage.setItem('vongtoon_favorites', JSON.stringify(favorites));
+            updateCurrentFavButton();
+            applyFilters();
+        }
+
+        function updateCurrentFavButton() {
+            const btn = document.getElementById('btn-fav-current');
+            const icon = document.getElementById('icon-fav-current');
+            if (!currentChannel) {
+                btn.disabled = true;
+                icon.classList.remove('fill-pink-500', 'text-pink-500');
+                return;
+            }
+            btn.disabled = false;
+            const isFav = favorites.includes(currentChannel.id);
+            if (isFav) {
+                icon.classList.add('fill-pink-500', 'text-pink-500');
+            } else {
+                icon.classList.remove('fill-pink-500', 'text-pink-500');
+            }
+        }
+
+        // Fallback logo HTML
+        const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>`;
+
+        // Render Channel Cards
+        function renderChannelList() {
+            if (filteredChannels.length === 0) {
+                channelListEl.innerHTML = `
+                    <div class="bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
+                        <p class="text-sm text-slate-400">ບໍ່ພົບຊ່ອງກາຕູນທີ່ຕົງກັບເງື່ອນໄຂການຄົ້ນຫາ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            channelListEl.innerHTML = filteredChannels.map((ch, idx) => {
+                const isActive = currentChannel && currentChannel.id === ch.id;
+                const isFav = favorites.includes(ch.id);
+
+                return `
+                    <div 
+                        onclick="playChannelById('${ch.id.replace(/'/g, "\\'")}')"
+                        class="group cursor-pointer rounded-xl p-2.5 border transition-all flex items-center gap-3 ${
+                            isActive 
+                                ? 'bg-cyan-500/15 border-cyan-500/60 shadow-lg shadow-cyan-500/10' 
+                                : 'bg-slate-900/80 border-slate-800/80 hover:bg-slate-800/90 hover:border-slate-700'
+                        }"
+                    >
+                        <!-- Logo -->
+                        <div class="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center overflow-hidden shrink-0 p-1">
+                            ${ch.logo 
+                                ? `<img src="${ch.logo}" alt="${ch.name}" loading="lazy" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                   <div style="display:none;" class="w-full h-full items-center justify-center">${fallbackSvg}</div>`
+                                : fallbackSvg
+                            }
+                        </div>
+
+                        <!-- Info -->
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-sm font-semibold truncate ${isActive ? 'text-cyan-300' : 'text-slate-100 group-hover:text-white'}">
+                                ${ch.name}
+                            </h3>
+                            <div class="flex items-center flex-wrap gap-1 mt-1">
+                                ${ch.resolution ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">${ch.resolution}</span>` : ''}
+                                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded ${ch.isHttps ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                                    ${ch.isHttps ? 'HTTPS' : 'HTTP'}
+                                </span>
+                                ${ch.geoBlocked ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">Geo-blocked</span>` : ''}
+                                ${ch.not247 ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">ບໍ່ 24/7</span>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Favorite Button -->
+                        <button 
+                            onclick="toggleFavorite('${ch.id.replace(/'/g, "\\'")}', event)"
+                            class="p-2 rounded-lg hover:bg-slate-700/80 transition-colors shrink-0"
+                            title="${isFav ? 'ລົບອອກຈາກຊ່ອງທີ່ມັກ' : 'ເພີ່ມເຂົ້າຊ່ອງທີ່ມັກ'}"
+                        >
+                            <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-pink-500 text-pink-500' : 'text-slate-500 hover:text-pink-400'}"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function playChannelById(id) {
+            const ch = channels.find(c => c.id === id);
+            if (ch) playChannel(ch);
+        }
+
+        // Play Channel using HLS.js
+        function playChannel(channel) {
+            currentChannel = channel;
+            welcomeOverlay.classList.add('hidden');
+            errorOverlay.classList.add('hidden');
+            loadingOverlay.classList.remove('hidden');
+            liveBadge.classList.remove('hidden');
+            loadingChannelName.textContent = channel.name;
+
+            // Update Now Playing UI
+            document.getElementById('now-playing-title').textContent = channel.name;
+            document.getElementById('now-playing-url').textContent = channel.url;
+            document.getElementById('now-playing-group').textContent = channel.groups.join(' • ');
+            
+            const protoBadge = document.getElementById('now-playing-proto');
+            protoBadge.classList.remove('hidden');
+            protoBadge.textContent = channel.isHttps ? 'HTTPS' : 'HTTP';
+            protoBadge.className = `text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                channel.isHttps 
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' 
+                    : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+            }`;
+
+            const resBadge = document.getElementById('now-playing-res');
+            if (channel.resolution) {
+                resBadge.classList.remove('hidden');
+                resBadge.textContent = channel.resolution;
+            } else {
+                resBadge.classList.add('hidden');
+            }
+
+            const logoBox = document.getElementById('now-playing-logo-box');
+            if (channel.logo) {
+                logoBox.innerHTML = `<img src="${channel.logo}" alt="${channel.name}" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='${fallbackSvg.replace(/"/g, '&quot;')}'">`;
+            } else {
+                logoBox.innerHTML = fallbackSvg;
+            }
+
+            updateCurrentFavButton();
+            renderChannelList();
+
+            // Destroy previous HLS instance
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+
+            // Mixed Content Warning check
+            if (window.location.protocol === 'https:' && !channel.isHttps) {
+                showStreamError('ຊ່ອງນີ້ໃຊ້ HTTP ຊຶ່ງເບຣົາເຊີອາດຈະບລັອກ (Mixed Content). ແນະນຳໃຫ້ສຳເນົາລິ້ງເປີດໃນ VLC ຫຼື ກົດຕົວກອງ "ສະເພາະ HTTPS".');
+                return;
+            }
+
+            if (Hls.isSupported()) {
+                hlsInstance = new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true,
+                    backBufferLength: 60
+                });
+                hlsInstance.loadSource(channel.url);
+                hlsInstance.attachMedia(video);
+
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                    loadingOverlay.classList.add('hidden');
+                    video.play().catch(() => {});
+                    updatePlayPauseIcon();
+                });
+
+                hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                            showStreamError('ບໍ່ສາມາດເຊື່ອມຕໍ່ສັນຍານໄດ້. ອາດຈະເປັນຍ້ອນ CORS, Geo-blocked ຫຼື ຊ່ອງອອບລາຍຊົ່ວຄາວ.');
+                        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                            hlsInstance.recoverMediaError();
+                        } else {
+                            showStreamError('ເກີດຂໍ້ຜິດພາດໃນການຖອດລະຫັດວິດີໂອ. ລອງສຳເນົາລິ້ງໄປເປີດໃນ VLC Player.');
+                        }
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = channel.url;
+                video.addEventListener('loadedmetadata', () => {
+                    loadingOverlay.classList.add('hidden');
+                    video.play().catch(() => {});
+                    updatePlayPauseIcon();
+                }, { once: true });
+                video.addEventListener('error', () => {
+                    showStreamError('ບໍ່ສາມາດຫຼິ້ນຊ່ອງນີ້ໄດ້. ລອງສຳເນົາລິ້ງໄປເປີດໃນ VLC Player.');
+                }, { once: true });
+            } else {
+                showStreamError('ເບຣົາເຊີຂອງທ່ານບໍ່ຮອງຮັບ HLS (.m3u8).');
+            }
+        }
+
+        function showStreamError(message) {
+            loadingOverlay.classList.add('hidden');
+            errorReason.textContent = message;
+            errorOverlay.classList.remove('hidden');
+        }
+
+        function updatePlayPauseIcon() {
+            const icon = document.getElementById('icon-play-pause');
+            if (video.paused) {
+                icon.setAttribute('data-lucide', 'play');
+            } else {
+                icon.setAttribute('data-lucide', 'pause');
+            }
+            lucide.createIcons();
+        }
+
+        // Next / Previous Channel
+        function playOffset(offset) {
+            if (filteredChannels.length === 0) return;
+            if (!currentChannel) {
+                playChannel(filteredChannels[0]);
+                return;
+            }
+            const idx = filteredChannels.findIndex(c => c.id === currentChannel.id);
+            const nextIdx = (idx + offset + filteredChannels.length) % filteredChannels.length;
+            playChannel(filteredChannels[nextIdx]);
+        }
+
+        // Event Listeners
+        document.getElementById('btn-play-pause').addEventListener('click', () => {
+            if (!currentChannel) {
+                if (filteredChannels.length > 0) playChannel(filteredChannels[0]);
+                return;
+            }
+            if (video.paused) video.play().catch(() => {});
+            else video.pause();
+            updatePlayPauseIcon();
+        });
+
+        video.addEventListener('play', updatePlayPauseIcon);
+        video.addEventListener('pause', updatePlayPauseIcon);
+
+        document.getElementById('btn-prev').addEventListener('click', () => playOffset(-1));
+        document.getElementById('btn-next').addEventListener('click', () => playOffset(1));
+
+        document.getElementById('btn-mute').addEventListener('click', () => {
+            video.muted = !video.muted;
+            const icon = document.getElementById('icon-volume');
+            icon.setAttribute('data-lucide', video.muted || video.volume === 0 ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        });
+
+        document.getElementById('volume-slider').addEventListener('input', (e) => {
+            video.volume = parseFloat(e.target.value);
+            video.muted = video.volume === 0;
+            const icon = document.getElementById('icon-volume');
+            icon.setAttribute('data-lucide', video.muted ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        });
+
+        document.getElementById('btn-pip').addEventListener('click', async () => {
+            try {
+                if (document.pictureInPictureElement) await document.exitPictureInPicture();
+                else if (document.pictureInPictureEnabled) await video.requestPictureInPicture();
+            } catch (e) {
+                showToast('ເບຣົາເຊີບໍ່ຮອງຮັບ PiP');
+            }
+        });
+
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            const container = video.parentElement;
+            if (!document.fullscreenElement) {
+                if (container.requestFullscreen) container.requestFullscreen();
+                else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.getElementById('btn-copy-current').addEventListener('click', () => {
+            if (currentChannel) copyToClipboard(currentChannel.url);
+            else showToast('ກະລຸນາເລືອກຊ່ອງກ່ອນ');
+        });
+
+        document.getElementById('btn-copy-url-error').addEventListener('click', () => {
+            if (currentChannel) copyToClipboard(currentChannel.url);
+        });
+
+        document.getElementById('btn-retry-stream').addEventListener('click', () => {
+            if (currentChannel) playChannel(currentChannel);
+        });
+
+        document.getElementById('btn-fav-current').addEventListener('click', () => {
+            if (currentChannel) toggleFavorite(currentChannel.id);
+        });
+
+        // Search Sync
+        const handleSearch = (val) => {
+            searchQuery = val;
+            searchDesktop.value = val;
+            searchMobile.value = val;
+            applyFilters();
+        };
+        searchDesktop.addEventListener('input', (e) => handleSearch(e.target.value));
+        searchMobile.addEventListener('input', (e) => handleSearch(e.target.value));
+
+        // HTTPS Filter Toggle
+        toggleHttps.addEventListener('change', (e) => {
+            httpsOnly = e.target.checked;
+            applyFilters();
+        });
+
+        // Upload M3U File
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const newChannels = parseM3U(ev.target.result);
+                if (newChannels.length > 0) {
+                    channels = newChannels;
+                    selectedCategory = 'ALL';
+                    renderCategories();
+                    applyFilters();
+                    showToast(`ໂຫຼດລາຍການສຳເລັດ ${newChannels.length} ຊ່ອງ!`);
+                } else {
+                    showToast('ບໍ່ພົບຊ່ອງ IPTV ໃນໄຟລ໌ນີ້');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // Init App
+        window.onload = function() {
+            channels = parseM3U(EMBEDDED_M3U);
+            renderCategories();
+            applyFilters();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
